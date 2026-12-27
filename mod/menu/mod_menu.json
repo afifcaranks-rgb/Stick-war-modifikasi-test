@@ -1,0 +1,47 @@
+{
+  "id": "afifi_mod_menu",
+  "name": "Stick War Mod Menu",
+  "version": "0.1.0-test",
+  "target": "Stick War: Legacy Android",
+  "mode": "offline_practice_only",
+  "ui": {
+    "style": "dark_red",
+    "toggle": "floating_button",
+    "sections": [
+      {
+        "id": "character_spawn",
+        "title": "Munculkan Karakter",
+        "description": "Pilih unit yang sudah tersedia di game untuk dimunculkan dalam sesi latihan offline.",
+        "requires_match": true,
+        "requires_unit_mapping": true,
+        "characters": [
+          {"id": "swordwrath", "name": "Swordwrath", "unit_reference": null},
+          {"id": "archidon", "name": "Archidon", "unit_reference": null},
+          {"id": "spearton", "name": "Spearton", "unit_reference": null},
+          {"id": "magikill", "name": "Magikill", "unit_reference": null},
+          {"id": "giant", "name": "Giant", "unit_reference": null},
+          {"id": "boss_giant", "name": "Boss Giant", "unit_reference": "giant", "attachment": "upgrades/FinalGiantSkull"}
+        ]
+      },
+      {
+        "id": "character_options",
+        "title": "Karakter",
+        "features": [
+          {"id": "boss_giant_preview", "name": "Preview Boss Giant", "enabled": true},
+          {"id": "boss_giant_select", "name": "Pilih Boss Giant", "enabled": true}
+        ]
+      }
+    ]
+  },
+  "safety": {
+    "online_match": false,
+    "server_interaction": false,
+    "payment_or_currency_editing": false
+  },
+  "integration_status": {
+    "menu_specification": "defined",
+    "unit_runtime_mapping": "pending",
+    "unity_overlay": "not_implemented",
+    "apk": "not_built"
+  }
+}
