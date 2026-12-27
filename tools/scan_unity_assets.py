@@ -44,10 +44,15 @@ for path in source.rglob("*"):
         for match in re.finditer(rb"[ -~]{5,}", raw):
             value = match.group(0).decode("ascii", "ignore")
             if re.search(r"boss|giant|titan|final", value, re.I):
+                start = max(0, match.start() - 160)
+                end = min(len(raw), match.end() + 240)
+                context = raw[start:end].decode("ascii", "ignore")
                 hits.append({
                     "type": "RawString",
                     "file": path.name,
-                    "name": value[:300],
+                    "offset": match.start(),
+                    "name": value[:500],
+                    "context": context[:900],
                 })
     except Exception as exc:
         errors.append({"file": path.name, "error": str(exc)[:240]})
