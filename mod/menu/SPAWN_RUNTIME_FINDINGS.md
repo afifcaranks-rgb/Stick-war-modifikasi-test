@@ -53,3 +53,20 @@ The actual battle controller method that instantiates a unit and initializes its
 - Runtime spawn method and initialization sequence: pending.
 - In-game overlay: not implemented.
 - Modified APK: not built.
+
+## IL2CPP metadata leads
+
+A first pass over the original `global-metadata.dat` found these relevant managed method/type-name strings:
+
+- `BuildUnit`, `BuildUnit1` through `BuildUnit6`
+- `BuildUnitsUpdate`
+- `BuildUnitDelayed`
+- `CreateUnit`
+- `SpawnUnits`
+- `RandomSpawnsCoroutine`
+- `GetUnitPrefab` and `GetUnitPrefabForArmory`
+- `SetAsReinforcement`
+- `AddToFriendlySpawnGroupBasedOnCampaignUpgrades`
+- `DeQueueUnit`
+
+These are candidate names only. Raw metadata strings do not establish their declaring class, method signatures, call order, or whether they can be called safely from a mod overlay. A second GitHub Actions job is running Il2CppDumper to resolve method declarations and cross-references.
