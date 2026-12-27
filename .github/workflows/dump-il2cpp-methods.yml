@@ -43,7 +43,7 @@ jobs:
           print(found)
           PY
           META="$(find native -name global-metadata.dat -print -quit)"
-          LIB="$(find native -name libil2cpp.so -print -quit)"
+          LIB="$(find native -name "*libil2cpp.so" -print -quit)"
           test -n "$META" && test -n "$LIB"
           echo "META=$META" >> "$GITHUB_ENV"
           echo "LIB=$LIB" >> "$GITHUB_ENV"
