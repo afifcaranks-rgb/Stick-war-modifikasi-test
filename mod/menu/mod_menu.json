@@ -1,7 +1,7 @@
 {
   "id": "afifi_mod_menu",
   "name": "Stick War Mod Menu",
-  "version": "0.1.0-test",
+  "version": "0.2.0-research",
   "target": "Stick War: Legacy Android",
   "mode": "offline_practice_only",
   "ui": {
@@ -11,107 +11,45 @@
       {
         "id": "character_spawn",
         "title": "Munculkan Karakter",
-        "description": "Pilih unit yang sudah tersedia di game untuk dimunculkan dalam sesi latihan offline.",
+        "description": "Daftar objek karakter yang ditemukan dalam bundle. Tombol spawn menunggu integrasi runtime.",
         "requires_match": true,
         "requires_unit_mapping": true,
         "characters": [
-          {
-            "id": "swordwrath",
-            "name": "Swordwrath",
-            "unit_reference": {
-              "prefab": "Swordwrath",
-              "path_id": "-7877520781813254893",
-              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
-            }
-          },
-          {
-            "id": "miner",
-            "name": "Miner",
-            "unit_reference": {
-              "prefab": "Miner",
-              "path_id": "-3565111070119637208",
-              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
-            }
-          },
-          {
-            "id": "archidon",
-            "name": "Archidon",
-            "unit_reference": {
-              "prefab": "Archer",
-              "path_id": "3067757607327172503",
-              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
-            }
-          },
-          {
-            "id": "spearton",
-            "name": "Spearton",
-            "unit_reference": {
-              "prefab": "Spearton",
-              "path_id": "8255149679617897298",
-              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
-            }
-          },
-          {
-            "id": "magikill",
-            "name": "Magikill",
-            "unit_reference": {
-              "prefab": "Magikill",
-              "path_id": "1216740033093799366",
-              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
-            }
-          },
-          {
-            "id": "giant",
-            "name": "Giant",
-            "unit_reference": {
-              "prefab": "Giant",
-              "path_id": "-7886768295992704319",
-              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
-            }
-          },
-          {
-            "id": "boss_giant",
-            "name": "Boss Giant",
-            "unit_reference": {
-              "prefab": "Giant",
-              "path_id": "-7886768295992704319",
-              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0",
-              "variant": "base_giant_with_instance_attachment",
-              "attachment": "upgrades/FinalGiantSkull"
-            },
-            "attachment": "upgrades/FinalGiantSkull"
-          }
+          {"id":"swordwrath","name":"Swordwrath","bundle_path_id":"-7877520781813254893","spawn_ready":false},
+          {"id":"archer","name":"Archer","bundle_path_id":"3067757607327172503","spawn_ready":false},
+          {"id":"spearton","name":"Spearton","bundle_path_id":"8255149679617897298","spawn_ready":false},
+          {"id":"magikill","name":"Magikill","bundle_path_id":"1216740033093799366","spawn_ready":false},
+          {"id":"giant","name":"Giant","bundle_path_id":"-7886768295992704319","spawn_ready":false},
+          {"id":"boss_giant","name":"Boss Giant","base":"Giant","attachment":"upgrades/FinalGiantSkull","spawn_ready":false},
+          {"id":"giant_boss","name":"GiantBoss","bundle_path_id":"-5609251960126353895","spawn_ready":false},
+          {"id":"giant_leader","name":"GiantLeader","bundle_path_id":"8667710302873556832","spawn_ready":false},
+          {"id":"miner","name":"Miner","bundle_path_id":"-3565111070119637208","spawn_ready":false},
+          {"id":"zombie","name":"Zombie","bundle_path_id":"-934154649760948062","spawn_ready":false},
+          {"id":"zombie_tank","name":"ZombieTank","bundle_path_id":"8932406173552044681","spawn_ready":false},
+          {"id":"zombie_stone_giant","name":"ZombieStoneGiant","bundle_path_id":"-1875191970653407956","spawn_ready":false},
+          {"id":"archer_elite","name":"ArcherElite","bundle_path_id":"-3384651750865152604","spawn_ready":false},
+          {"id":"spearton_elite","name":"SpeartonElite","bundle_path_id":"-4781926545978949909","spawn_ready":false},
+          {"id":"spearton_gold","name":"SpeartonGold","bundle_path_id":"-7237921190329246713","spawn_ready":false},
+          {"id":"swordwrath_general","name":"SwordwrathGeneral","bundle_path_id":"8519971501053258628","spawn_ready":false},
+          {"id":"archer_golden","name":"ArcherGolden","bundle_path_id":"6052551734089821867","spawn_ready":false}
         ]
       },
       {
-        "id": "character_options",
-        "title": "Karakter",
-        "features": [
-          {
-            "id": "boss_giant_preview",
-            "name": "Preview Boss Giant",
-            "enabled": true
-          },
-          {
-            "id": "boss_giant_select",
-            "name": "Pilih Boss Giant",
-            "enabled": true
-          }
+        "id":"character_options",
+        "title":"Karakter",
+        "features":[
+          {"id":"boss_giant_preview","name":"Preview Boss Giant","enabled":true},
+          {"id":"boss_giant_select","name":"Pilih Boss Giant","enabled":true}
         ]
       }
     ]
   },
-  "safety": {
-    "online_match": false,
-    "server_interaction": false,
-    "payment_or_currency_editing": false
-  },
-  "integration_status": {
-    "menu_specification": "defined",
-    "unit_runtime_mapping": "pending",
-    "unity_overlay": "not_implemented",
-    "apk": "not_built",
-    "unit_asset_references": "identified_from_units_asset_bundle",
-    "runtime_spawn_hook": "not_yet_identified"
+  "safety":{"online_match":false,"server_interaction":false,"payment_or_currency_editing":false},
+  "integration_status":{
+    "unit_gameobject_inventory":"verified",
+    "spawnable_prefab_mapping":"pending",
+    "runtime_spawn_method":"pending",
+    "unity_overlay":"not_implemented",
+    "apk":"not_built"
   }
 }
