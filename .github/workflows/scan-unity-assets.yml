@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/scan-unity-assets.yml"
       - "tools/scan_unity_assets.py"
+      - "tools/extract_spine_candidates.py"
 
 permissions:
   contents: read
@@ -44,6 +45,8 @@ jobs:
         run: python3 -m pip install --disable-pip-version-check UnityPy
       - name: Scan Unity serialized assets
         run: python3 tools/scan_unity_assets.py unity_data report
+      - name: Extract embedded Spine candidates
+        run: python3 tools/extract_spine_candidates.py unity_data report
       - name: Upload Unity scan report
         uses: actions/upload-artifact@v4
         with:
