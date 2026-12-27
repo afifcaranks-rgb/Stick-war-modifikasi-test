@@ -65,6 +65,46 @@ jobs:
               for row in rows:
                   f.write(json.dumps(row,ensure_ascii=False)+"\n")
           PY
+      - name: Parse Unity bundles for unit and shop data
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check UnityPy
+          mkdir -p report/unity_text
+          python3 - <<'PY'
+          from pathlib import Path
+          import UnityPy, json
+          rows=[]
+          for path in Path("runtime_files").glob("*"):
+              if not path.is_file() or path.suffix.lower() not in (".bundle",".assets"):
+                  continue
+              try:
+                  env=UnityPy.load(str(path))
+                  for obj in env.objects:
+                      row={"bundle":path.name,"type":obj.type.name,"path_id":obj.path_id}
+                      try:
+                          data=obj.read()
+                          name=getattr(data,"name","") or ""
+                          row["name"]=name
+                          if obj.type.name in ("TextAsset","MonoBehaviour"):
+                              raw=getattr(data,"script",None)
+                              if raw:
+                                  if isinstance(raw,bytes):
+                                      out=Path("report/unity_text")/(path.stem+"__"+str(obj.path_id)+".txt")
+                                      out.write_bytes(raw)
+                                      row["exported_text"]=str(out)
+                                  else:
+                                      row["text_preview"]=str(raw)[:1000]
+                      except Exception as e:
+                          row["read_error"]=str(e)[:250]
+                      rows.append(row)
+              except Exception as e:
+                  rows.append({"bundle":path.name,"parse_error":str(e)[:500]})
+          Path("report/unity_object_map.json").write_text(json.dumps(rows,indent=2))
+          with open("report/unity_object_map.txt","w") as f:
+              for row in rows:
+                  f.write(json.dumps(row,ensure_ascii=False)+"\\n")
+          PY
       - name: Upload runtime analysis
         uses: actions/upload-artifact@v4
         with:
