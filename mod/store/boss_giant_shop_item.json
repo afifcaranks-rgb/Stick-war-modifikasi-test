@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "store_item_id": "boss_giant_unlock",
+  "character_id": "afifi_boss_giant",
+  "display_name": "Boss Giant",
+  "category": "special_characters",
+  "unlock_type": "permanent_purchase",
+  "currency": "gems",
+  "price": 1500,
+  "price_status": "proposed_balance_value_requires_gameplay_testing",
+  "icon": "mod/characters/boss_giant_logo.svg",
+  "availability": "shop_only",
+  "owned_state_key": "owned_afifi_boss_giant",
+  "purchase_requirements": [
+    "Player has at least 1500 gems.",
+    "Boss Giant is not already owned."
+  ],
+  "purchase_result": [
+    "Deduct 1500 gems once.",
+    "Set owned_afifi_boss_giant to true.",
+    "Unlock Boss Giant in the unit selection roster."
+  ],
+  "restrictions": [
+    "Do not grant the character for free in the normal roster.",
+    "Do not charge gems again after ownership is recorded.",
+    "Keep standard Giant and enemy Giant variants unchanged."
+  ],
+  "implementation_status": "store_definition_only_runtime_not_yet_patched"
+}
