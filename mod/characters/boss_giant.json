@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "character_id": "afifi_boss_giant",
+  "display_name": "Boss Giant",
+  "status": "asset_definition_prototype",
+  "character_type": "playable_unit",
+  "base_character": {
+    "skeleton_sha256": "bd0a728238d74fe76406d7eae0a0779795506f01e1d44a4552768abdee6937d0",
+    "skeleton_hash": "hchh8yOS1vg",
+    "source_asset": "sharedassets3.assets.split4",
+    "bone_count": 24,
+    "slot_count": 23,
+    "skin": "default"
+  },
+  "appearance": {
+    "body": "reuse_original_giant_2d_rig",
+    "head_slot": "helm",
+    "head_attachment": "upgrades/FinalGiantSkull",
+    "preserve_original_giant_body": true,
+    "preserve_original_giant_weapon": true,
+    "do_not_use_enemy_skins": [
+      "Giant_Red",
+      "Giant_Red_Old"
+    ]
+  },
+  "animations": [
+    "Giant-Stand",
+    "Giant-Walk",
+    "Giant-Attack",
+    "Giant-Attack2",
+    "Giant-Stomp",
+    "Giant-Stunned",
+    "Giant-Hit-Head-Back-1",
+    "Giant-Hit-Head-Back-2",
+    "Giant-Hit-Head-Front-1",
+    "Giant-Hit-Head-Front-2",
+    "Giant-Death",
+    "Giant-Step-Down",
+    "Giant-Grabbng-Spearton",
+    "Death1",
+    "Death2",
+    "Cheering"
+  ],
+  "attachment_metadata": {
+    "slot": "helm",
+    "name": "upgrades/FinalGiantSkull",
+    "x": -5.99,
+    "y": -20.65,
+    "scale_x": 0.25,
+    "scale_y": 0.25,
+    "rotation": -37.49,
+    "width": 358,
+    "height": 480
+  },
+  "integration_requirements": [
+    "Register this character as a separate roster/unit entry.",
+    "Apply the head attachment only to this character instance.",
+    "Keep the standard Giant unit and its appearance unchanged.",
+    "Verify the atlas page and texture binding before packaging.",
+    "Verify unit selection, spawning, animation playback, and battle behavior in-game."
+  ],
+  "limitations": [
+    "This file defines the character asset recipe only.",
+    "The game runtime roster/configuration has not yet been patched.",
+    "The final atlas texture binding is not yet verified.",
+    "No modified APK has been built."
+  ]
+}
