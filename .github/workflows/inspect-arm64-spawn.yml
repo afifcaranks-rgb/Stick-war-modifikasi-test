@@ -1,0 +1,73 @@
+name: Inspect Stick War ARM64 spawn routines
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-arm64-spawn.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  disassemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install LLVM tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y llvm python3
+      - name: Download original APKM and extract ARM64 library
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://github.com/afifcaranks-rgb/Stick-war-modifikasi-test/releases/download/Stickwar/com.maxgames.stickwarlegacy_2026.1.1086-2026002086_3arch_5feat_15be895b5acae1cb1789dc86480c66f0_apkmirror.com.apkm'
+          curl -fL --retry 3 "$URL" -o original.apkm
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          import io
+          out = Path("libil2cpp.so")
+          with ZipFile("original.apkm") as outer:
+              for name in outer.namelist():
+                  if not name.lower().endswith(".apk"):
+                      continue
+                  data = outer.read(name)
+                  with ZipFile(io.BytesIO(data)) as apk:
+                      for entry in apk.namelist():
+                          if entry.endswith("lib/arm64-v8a/libil2cpp.so"):
+                              out.write_bytes(apk.read(entry))
+                              print("Extracted", name, entry, out.stat().st_size)
+                              raise SystemExit(0)
+          raise SystemExit("ARM64 libil2cpp.so not found")
+          PY
+      - name: Disassemble confirmed method regions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p report
+          llvm-objdump --version | head -2
+          llvm-objdump -d --demangle --no-show-raw-insn \
+            --start-address=0x158A61C --stop-address=0x158A81C \
+            libil2cpp.so > report/Level_SpawnUnit.txt
+          llvm-objdump -d --demangle --no-show-raw-insn \
+            --start-address=0x15A5D50 --stop-address=0x15A5F50 \
+            libil2cpp.so > report/Team_BuildUnit.txt
+          llvm-objdump -d --demangle --no-show-raw-insn \
+            --start-address=0x168DE0C --stop-address=0x168E00C \
+            libil2cpp.so > report/AssetCache_GetUnitPrefab.txt
+          llvm-objdump -d --demangle --no-show-raw-insn \
+            --start-address=0x15C8250 --stop-address=0x15C8450 \
+            libil2cpp.so > report/Unit_SetAsReinforcement.txt
+          llvm-objdump -d --demangle --no-show-raw-insn \
+            --start-address=0x1583D5C --stop-address=0x1583F5C \
+            libil2cpp.so > report/EndlessDeads_SpawnUnit.txt
+          for f in report/*.txt; do echo "===== $f ($(wc -l < "$f") lines) ====="; head -8 "$f"; done
+      - name: Upload ARM64 disassembly
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickwar-arm64-spawn-disassembly
+          path: report/
+          if-no-files-found: error
+          retention-days: 14
