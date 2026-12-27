@@ -1,0 +1,53 @@
+name: Scan Stick War Unity Assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/scan-unity-assets.yml"
+      - "tools/scan_unity_assets.py"
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and extract APKM
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://github.com/afifcaranks-rgb/Stick-war-modifikasi-test/releases/download/Stickwar/com.maxgames.stickwarlegacy_2026.1.1086-2026002086_3arch_5feat_15be895b5acae1cb1789dc86480c66f0_apkmirror.com.apkm'
+          curl -fL --retry 3 "$URL" -o stickwar.apkm
+          mkdir -p apks unity_data report
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile("stickwar.apkm") as z:
+              for n in z.namelist():
+                  if n.lower().endswith(".apk"):
+                      (Path("apks") / Path(n).name).write_bytes(z.read(n))
+          for apk in Path("apks").glob("*.apk"):
+              if "Unity" not in apk.name:
+                  continue
+              with ZipFile(apk) as z:
+                  for n in z.namelist():
+                      if n.startswith("assets/bin/Data/"):
+                          out = Path("unity_data") / Path(n).name
+                          out.write_bytes(z.read(n))
+          PY
+      - name: Install Unity asset parser
+        run: python3 -m pip install --disable-pip-version-check UnityPy
+      - name: Scan Unity serialized assets
+        run: python3 tools/scan_unity_assets.py unity_data report
+      - name: Upload Unity scan report
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickwar-unity-asset-scan
+          path: report/
+          if-no-files-found: error
+          retention-days: 14
