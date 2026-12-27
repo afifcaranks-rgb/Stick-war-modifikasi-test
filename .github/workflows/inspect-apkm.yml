@@ -2,6 +2,12 @@ name: Inspect Stick War APKM
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/inspect-apkm.yml"
+      - "RUN_INSPECTION.txt"
 
 permissions:
   contents: read
@@ -39,7 +45,7 @@ jobs:
           Path("report/apkm_contents.json").write_text(json.dumps(rows, indent=2))
           with open("report/apkm_contents.txt", "w") as out:
               for row in rows:
-                  out.write(f'{row["size"]:>12}  {row["path"]}\n')
+                  out.write(f'{row["size"]:>12}  {row["path"]}\\n')
 
           nested = []
           for apk in sorted(Path("extracted").glob("*.apk")):
@@ -61,13 +67,13 @@ jobs:
           Path("report/apk_asset_inventory.json").write_text(json.dumps(nested, indent=2))
           with open("report/apk_asset_inventory.txt", "w") as out:
               for item in nested:
-                  out.write(f'\n## {item["apk"]}\n')
+                  out.write(f'\\n## {item["apk"]}\\n')
                   if "error" in item:
-                      out.write(item["error"] + "\n")
+                      out.write(item["error"] + "\\n")
                       continue
-                  out.write(f'Size: {item["size"]} bytes\n')
+                  out.write(f'Size: {item["size"]} bytes\\n')
                   for entry in item["entries"]:
-                      out.write(entry + "\n")
+                      out.write(entry + "\\n")
           PY
       - name: Upload inspection report
         uses: actions/upload-artifact@v4
