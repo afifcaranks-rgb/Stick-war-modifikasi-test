@@ -64,5 +64,15 @@
     "The game runtime roster/configuration has not yet been patched.",
     "The final atlas texture binding is not yet verified.",
     "No modified APK has been built."
-  ]
+  ],
+  "shop": {
+    "store_item_id": "boss_giant_unlock",
+    "currency": "gems",
+    "price": 1500,
+    "availability": "shop_only",
+    "ownership_key": "owned_afifi_boss_giant",
+    "logo": "mod/characters/boss_giant_logo.svg",
+    "note": "Price is a proposed balance value; runtime purchase flow is not yet integrated."
+  },
+  "playability_status": "character_recipe_defined_roster_and_runtime_integration_pending"
 }
