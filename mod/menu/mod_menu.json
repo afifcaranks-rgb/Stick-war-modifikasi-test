@@ -15,20 +15,88 @@
         "requires_match": true,
         "requires_unit_mapping": true,
         "characters": [
-          {"id": "swordwrath", "name": "Swordwrath", "unit_reference": null},
-          {"id": "archidon", "name": "Archidon", "unit_reference": null},
-          {"id": "spearton", "name": "Spearton", "unit_reference": null},
-          {"id": "magikill", "name": "Magikill", "unit_reference": null},
-          {"id": "giant", "name": "Giant", "unit_reference": null},
-          {"id": "boss_giant", "name": "Boss Giant", "unit_reference": "giant", "attachment": "upgrades/FinalGiantSkull"}
+          {
+            "id": "swordwrath",
+            "name": "Swordwrath",
+            "unit_reference": {
+              "prefab": "Swordwrath",
+              "path_id": "-7877520781813254893",
+              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
+            }
+          },
+          {
+            "id": "miner",
+            "name": "Miner",
+            "unit_reference": {
+              "prefab": "Miner",
+              "path_id": "-3565111070119637208",
+              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
+            }
+          },
+          {
+            "id": "archidon",
+            "name": "Archidon",
+            "unit_reference": {
+              "prefab": "Archer",
+              "path_id": "3067757607327172503",
+              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
+            }
+          },
+          {
+            "id": "spearton",
+            "name": "Spearton",
+            "unit_reference": {
+              "prefab": "Spearton",
+              "path_id": "8255149679617897298",
+              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
+            }
+          },
+          {
+            "id": "magikill",
+            "name": "Magikill",
+            "unit_reference": {
+              "prefab": "Magikill",
+              "path_id": "1216740033093799366",
+              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
+            }
+          },
+          {
+            "id": "giant",
+            "name": "Giant",
+            "unit_reference": {
+              "prefab": "Giant",
+              "path_id": "-7886768295992704319",
+              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0"
+            }
+          },
+          {
+            "id": "boss_giant",
+            "name": "Boss Giant",
+            "unit_reference": {
+              "prefab": "Giant",
+              "path_id": "-7886768295992704319",
+              "bundle": "units_assets_all_82db53f2705c56fc9d19d98f6515a6d0",
+              "variant": "base_giant_with_instance_attachment",
+              "attachment": "upgrades/FinalGiantSkull"
+            },
+            "attachment": "upgrades/FinalGiantSkull"
+          }
         ]
       },
       {
         "id": "character_options",
         "title": "Karakter",
         "features": [
-          {"id": "boss_giant_preview", "name": "Preview Boss Giant", "enabled": true},
-          {"id": "boss_giant_select", "name": "Pilih Boss Giant", "enabled": true}
+          {
+            "id": "boss_giant_preview",
+            "name": "Preview Boss Giant",
+            "enabled": true
+          },
+          {
+            "id": "boss_giant_select",
+            "name": "Pilih Boss Giant",
+            "enabled": true
+          }
         ]
       }
     ]
@@ -42,6 +110,8 @@
     "menu_specification": "defined",
     "unit_runtime_mapping": "pending",
     "unity_overlay": "not_implemented",
-    "apk": "not_built"
+    "apk": "not_built",
+    "unit_asset_references": "identified_from_units_asset_bundle",
+    "runtime_spawn_hook": "not_yet_identified"
   }
 }
