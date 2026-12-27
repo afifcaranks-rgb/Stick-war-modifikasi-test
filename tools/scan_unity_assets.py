@@ -21,7 +21,7 @@ accessory_hits = []
 ACCESSORY_RE = re.compile(r"FinalGiantSkull|GiantSkull|giant[-_/ ]?(helm|helmet|armor|armour|club|weapon)|upgrades/", re.I)
 try:
     env = UnityPy.load(str(source))
-    for obj in env.objects:
+    for object_index, obj in enumerate(env.objects):
         try:
             typ = obj.type.name
             data = obj.read()
@@ -32,15 +32,19 @@ try:
                 "path_id": int(obj.path_id),
                 "size": int(getattr(obj, "byte_size", 0) or 0),
             }
+            assets_file = getattr(obj, "assets_file", None)
+            source_asset = str(getattr(assets_file, "name", "") or getattr(assets_file, "path", "") or "")
+            row["source_asset"] = source_asset
+            row["object_index"] = object_index
             rows.append(row)
             if typ == "Texture2D":
                 try:
                     image = data.image
                     safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(name) or "texture")
-                    filename = f"{obj.path_id}_{safe_name}.png"
+                    filename = f"{object_index}_{obj.path_id}_{safe_name}.png"
                     image.save(texture_dir / filename)
                     texture_rows.append({
-                        "name": str(name), "path_id": int(obj.path_id),
+                        "name": str(name), "path_id": int(obj.path_id), "source_asset": source_asset, "object_index": object_index,
                         "file": f"textures/{filename}",
                         "width": int(getattr(data, "m_Width", 0) or 0),
                         "height": int(getattr(data, "m_Height", 0) or 0),
