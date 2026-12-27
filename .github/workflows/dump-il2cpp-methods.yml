@@ -1,0 +1,97 @@
+name: Dump Stick War IL2CPP methods
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dump-il2cpp-methods.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "6.0.x"
+      - name: Download original APKM and extract native files
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://github.com/afifcaranks-rgb/Stick-war-modifikasi-test/releases/download/Stickwar/com.maxgames.stickwarlegacy_2026.1.1086-2026002086_3arch_5feat_15be895b5acae1cb1789dc86480c66f0_apkmirror.com.apkm'
+          curl -fL --retry 3 "$URL" -o original.apkm
+          mkdir -p extracted native dump
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile("original.apkm") as z:
+              for n in z.namelist():
+                  if n.lower().endswith(".apk"):
+                      (Path("extracted") / Path(n).name).write_bytes(z.read(n))
+          targets=("global-metadata.dat","libil2cpp.so","GameAssembly.so")
+          found=[]
+          for apk in Path("extracted").glob("*.apk"):
+              with ZipFile(apk) as z:
+                  for n in z.namelist():
+                      if Path(n).name in targets:
+                          out=Path("native")/(Path(n).name if Path(n).name=="global-metadata.dat" else apk.stem+"__"+Path(n).name)
+                          out.write_bytes(z.read(n))
+                          found.append(str(out))
+          print(found)
+          PY
+          META="$(find native -name global-metadata.dat -print -quit)"
+          LIB="$(find native -name libil2cpp.so -print -quit)"
+          test -n "$META" && test -n "$LIB"
+          echo "META=$META" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+      - name: Download Il2CppDumper
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 'https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.46/Il2CppDumper-net6-v6.7.46.zip' -o dumper.zip
+          mkdir dumper
+          unzip -q dumper.zip -d dumper
+          find dumper -maxdepth 2 -type f | head -30
+      - name: Dump IL2CPP metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          DLL="$(find dumper -name Il2CppDumper.dll -print -quit)"
+          test -n "$DLL"
+          dotnet "$DLL" "$LIB" "$META" dump
+          find dump -maxdepth 2 -type f -printf '%p %s bytes\n' || true
+      - name: Extract relevant unit creation methods
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p report
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          terms=re.compile(r"(?i)(BuildUnit|BuildUnitsUpdate|CreateUnit|SpawnUnits|SpawnAsUndeadOnTeam|GetUnitPrefab|SetAsReinforcement|CanBeInstantiated|DeQueueUnit|AddToFriendlySpawnGroup|RandomSpawnsCoroutine|InstantiateAsync)")
+          out=[]
+          for p in Path("dump").rglob("*"):
+              if not p.is_file() or p.suffix.lower() not in (".cs",".json",".txt"): continue
+              try: lines=p.read_text(errors="ignore").splitlines()
+              except Exception: continue
+              for i,line in enumerate(lines):
+                  if terms.search(line):
+                      start=max(0,i-5); end=min(len(lines),i+10)
+                      out.append("\n### "+str(p)+" line "+str(i+1)+"\n"+"\n".join(lines[start:end]))
+          Path("report/unit_spawn_methods.txt").write_text("\n".join(out) if out else "No matching method signatures found in dumper output.")
+          print("Relevant excerpts:",len(out))
+          PY
+      - name: Upload IL2CPP dump and method excerpts
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickwar-il2cpp-method-dump
+          path: |
+            report/
+            dump/dump.cs
+            dump/script.json
+            dump/stringliteral.json
+          if-no-files-found: warn
+          retention-days: 14
