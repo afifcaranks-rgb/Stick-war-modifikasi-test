@@ -64,7 +64,7 @@ jobs:
           # Il2CppDumper expects binary, metadata, and output directory.
           # A pseudo-terminal satisfies its final ReadKey prompt in Actions.
           mkdir -p dump
-          printf '\n' | script -q -e -c "dotnet \"$DLL\" \"$LIB\" \"$PWD/dump\"" /dev/null
+          printf '\n' | script -q -e -c "dotnet \"$DLL\" \"$LIB\" \"$META\" \"$PWD/dump\"" /dev/null
           find dump -maxdepth 3 -type f -printf '%p %s bytes\n'
       - name: Extract relevant unit creation methods
         shell: bash
