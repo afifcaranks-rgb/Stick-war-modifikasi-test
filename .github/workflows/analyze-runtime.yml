@@ -1,0 +1,74 @@
+name: Analyze Stick War Runtime for Boss Giant Integration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/analyze-runtime.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download original APKM
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://github.com/afifcaranks-rgb/Stick-war-modifikasi-test/releases/download/Stickwar/com.maxgames.stickwarlegacy_2026.1.1086-2026002086_3arch_5feat_15be895b5acae1cb1789dc86480c66f0_apkmirror.com.apkm'
+          curl -fL --retry 3 "$URL" -o original.apkm
+          mkdir -p extracted report
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile("original.apkm") as z:
+              for name in z.namelist():
+                  if name.lower().endswith(".apk"):
+                      (Path("extracted") / Path(name).name).write_bytes(z.read(name))
+          PY
+      - name: Locate game runtime and searchable metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import json, re
+          rows=[]
+          needles=[b"giant",b"FinalGiantSkull",b"shop",b"unit",b"roster",b"character"]
+          out=Path("runtime_files"); out.mkdir(exist_ok=True)
+          for apk in Path("extracted").glob("*.apk"):
+              try:
+                  with ZipFile(apk) as z:
+                      for name in z.namelist():
+                          low=name.lower()
+                          if ("global-metadata.dat" in low or "gameassembly" in low or
+                              "assembly-csharp" in low or "resources.assets" in low or
+                              name.endswith(".assets") or name.endswith(".bundle")):
+                              data=z.read(name)
+                              target=out/(apk.stem.replace(" ","_")+"__"+Path(name).name)
+                              target.write_bytes(data)
+                              hits=[]
+                              lowdata=data.lower()
+                              for n in needles:
+                                  count=lowdata.count(n.lower())
+                                  if count: hits.append({"term":n.decode(),"count":count})
+                              rows.append({"apk":apk.name,"path":name,"size":len(data),
+                                           "saved_as":str(target),"hits":hits})
+              except Exception as e:
+                  rows.append({"apk":apk.name,"error":str(e)})
+          Path("report/runtime_inventory.json").write_text(json.dumps(rows,indent=2))
+          with open("report/runtime_inventory.txt","w") as f:
+              for row in rows:
+                  f.write(json.dumps(row,ensure_ascii=False)+"\n")
+          PY
+      - name: Upload runtime analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickwar-runtime-analysis
+          path: report/
+          if-no-files-found: error
+          retention-days: 14
