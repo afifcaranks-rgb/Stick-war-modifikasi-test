@@ -105,6 +105,47 @@ jobs:
               for row in rows:
                   f.write(json.dumps(row,ensure_ascii=False)+"\\n")
           PY
+      - name: Dump unit and shop object names and serialized fields
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import UnityPy, json
+          root=Path("runtime_files")
+          out=Path("report/target_objects"); out.mkdir(parents=True,exist_ok=True)
+          targets=("units_assets_all","shop_assets_all","shopdata_assets_all","spine_assets_all","scenes_assets_all")
+          summary=[]
+          for path in root.iterdir():
+              if not path.is_file() or not any(x in path.name for x in targets):
+                  continue
+              try:
+                  env=UnityPy.load(str(path))
+                  for obj in env.objects:
+                      try:
+                          data=obj.read()
+                          row={"bundle":path.name,"type":obj.type.name,"path_id":obj.path_id}
+                          name=getattr(data,"name",None)
+                          if name: row["name"]=str(name)
+                          if obj.type.name in ("GameObject","MonoBehaviour","TextAsset","Sprite","SpriteAtlas"):
+                              try:
+                                  tree=obj.read_typetree()
+                                  def clean(v):
+                                      if isinstance(v,bytes): return {"bytes":len(v)}
+                                      if isinstance(v,dict): return {str(k):clean(x) for k,x in v.items()}
+                                      if isinstance(v,(list,tuple)): return [clean(x) for x in v]
+                                      if isinstance(v,(str,int,float,bool)) or v is None: return v
+                                      return str(v)
+                                  row["tree"]=clean(tree)
+                              except Exception as e: row["tree_error"]=str(e)[:160]
+                          summary.append(row)
+                      except Exception as e:
+                          summary.append({"bundle":path.name,"type":obj.type.name,"path_id":obj.path_id,"error":str(e)[:160]})
+              except Exception as e:
+                  summary.append({"bundle":path.name,"error":str(e)[:300]})
+          (out/"objects.json").write_text(json.dumps(summary,indent=2))
+          print("Dumped",len(summary),"objects")
+          PY
       - name: Upload runtime analysis
         uses: actions/upload-artifact@v4
         with:
