@@ -70,3 +70,33 @@ A first pass over the original `global-metadata.dat` found these relevant manage
 - `DeQueueUnit`
 
 These are candidate names only. Raw metadata strings do not establish their declaring class, method signatures, call order, or whether they can be called safely from a mod overlay. A second GitHub Actions job is running Il2CppDumper to resolve method declarations and cross-references.
+
+
+## IL2CPP declaration results (2026-12-27)
+
+The ARM64 IL2CPP dump completed successfully in GitHub Actions run [52107109301](https://github.com/afifcaranks-rgb/Stick-war-modifikasi-test/actions/runs/52107109301). The uploaded artifact contains a 17.9 MB `dump.cs` and the method-name extraction report.
+
+The following declarations are confirmed by the generated metadata dump:
+
+| Declaring type | Method declaration | RVA |
+|---|---|---:|
+| `StickWar.Game.AssetCache` | `public static GameObject GetUnitPrefab(Unit.Type unitType)` | `0x168DE0C` |
+| `StickWar.Game.Level` | `protected virtual Unit SpawnUnit(Team team, Unit.Type type)` | `0x158A61C` |
+| `StickWar.Game.Level` | `public Unit RiserSpawn(Team team, bool insideFriendlyArmy = true, Unit unitToSpawnAround)` | `0x158A284` |
+| `StickWar.Game.Team` | `public Unit BuildUnit(Unit.Type unitType, bool includePopulation = false, Level.SpawnGroup group, Level.UnitOverrides unitOverridesFromSpawnGroup)` | `0x15A5D50` |
+| `StickWar.Game.Unit` | `public void SetAsReinforcement()` | `0x15C8250` |
+| `StickWar.Game.Levels.EndlessDeads` | `private Unit BuildUnit(Unit.Type type)` | `0x1583130` |
+| `StickWar.Game.Levels.EndlessDeads` | `protected override Unit SpawnUnit(Team team, Unit.Type type)` | `0x1583D5C` |
+
+The `Level` type also exposes `friendlyTeam`, `enemyTeam`, `friendlyAi`, and `enemyAi`; the `Team` type owns a unit list, build queue, population counters, and a `BuildUnit` method. This supports the conclusion that spawning is expected to pass through a team-aware game path rather than simply instantiate a prefab GameObject.
+
+### Confidence and limits
+
+- **Confirmed:** method owners, declarations, and RVAs above exist in the ARM64 dump.
+- **Strong inference:** `Team.BuildUnit` is a central team-aware creation entry point, while `Level.SpawnUnit` is a virtual level-specific hook.
+- **Not confirmed:** method bodies, exact call order, whether the game enforces build cost/population in these methods, and the correct parameters for each mode. Il2CppDumper's generated `dump.cs` contains declarations, not decompiled method bodies.
+- **Not implemented:** no runtime hook, injected overlay, or APK modification has been built or tested.
+
+### Next investigation
+
+Inspect native ARM64 code around the confirmed RVAs and correlate calls to `Team.BuildUnit`, `Level.SpawnUnit`, `AssetCache.GetUnitPrefab`, and `Unit.SetAsReinforcement`. Only after the team and initialization path is understood should an offline-only spawn UI be wired to it. Avoid direct prefab instantiation because it can omit required team, formation, population, and unit-registration state.
