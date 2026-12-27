@@ -14,6 +14,9 @@ out.mkdir(parents=True, exist_ok=True)
 rows = []
 errors = []
 hits = []
+texture_rows = []
+texture_dir = out / "textures"
+texture_dir.mkdir(parents=True, exist_ok=True)
 accessory_hits = []
 ACCESSORY_RE = re.compile(r"FinalGiantSkull|GiantSkull|giant[-_/ ]?(helm|helmet|armor|armour|club|weapon)|upgrades/", re.I)
 try:
@@ -30,6 +33,20 @@ try:
                 "size": int(getattr(obj, "byte_size", 0) or 0),
             }
             rows.append(row)
+            if typ == "Texture2D":
+                try:
+                    image = data.image
+                    safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(name) or "texture")
+                    filename = f"{obj.path_id}_{safe_name}.png"
+                    image.save(texture_dir / filename)
+                    texture_rows.append({
+                        "name": str(name), "path_id": int(obj.path_id),
+                        "file": f"textures/{filename}",
+                        "width": int(getattr(data, "m_Width", 0) or 0),
+                        "height": int(getattr(data, "m_Height", 0) or 0),
+                    })
+                except Exception as exc:
+                    errors.append({"path_id": int(obj.path_id), "texture_export_error": str(exc)[:300]})
             if re.search(r"boss|giant|titan|final", str(name), re.I):
                 hits.append(row)
             if ACCESSORY_RE.search(str(name)):
@@ -75,6 +92,7 @@ for row in rows:
     summary["object_type_counts"][row["type"]] = summary["object_type_counts"].get(row["type"], 0) + 1
 
 (out / "unity_objects.json").write_text(json.dumps(rows, indent=2))
+(out / "exported_textures.json").write_text(json.dumps(texture_rows, indent=2))
 (out / "boss_giant_candidates.json").write_text(json.dumps(hits, indent=2))
 (out / "boss_giant_accessories.json").write_text(json.dumps(accessory_hits, indent=2))
 (out / "scan_errors.json").write_text(json.dumps(errors, indent=2))
