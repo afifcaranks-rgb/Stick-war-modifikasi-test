@@ -1,0 +1,78 @@
+name: Inspect Stick War APKM
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release package
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://github.com/afifcaranks-rgb/Stick-war-modifikasi-test/releases/download/Stickwar/com.maxgames.stickwarlegacy_2026.1.1086-2026002086_3arch_5feat_15be895b5acae1cb1789dc86480c66f0_apkmirror.com.apkm'
+          curl -fL --retry 3 "$URL" -o stickwar.apkm
+          sha256sum stickwar.apkm
+          unzip -t stickwar.apkm
+      - name: Inventory APKM and nested APK assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p report extracted
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, BadZipFile
+          import json
+
+          bundle = Path("stickwar.apkm")
+          rows = []
+          with ZipFile(bundle) as z:
+              for item in z.infolist():
+                  rows.append({"path": item.filename, "size": item.file_size})
+                  if item.filename.lower().endswith(".apk"):
+                      target = Path("extracted") / Path(item.filename).name
+                      target.write_bytes(z.read(item))
+          Path("report/apkm_contents.json").write_text(json.dumps(rows, indent=2))
+          with open("report/apkm_contents.txt", "w") as out:
+              for row in rows:
+                  out.write(f'{row["size"]:>12}  {row["path"]}\n')
+
+          nested = []
+          for apk in sorted(Path("extracted").glob("*.apk")):
+              try:
+                  with ZipFile(apk) as z:
+                      names = z.namelist()
+                  interesting = [
+                      n for n in names
+                      if n.startswith(("assets/", "lib/"))
+                      or n in ("AndroidManifest.xml", "resources.arsc")
+                  ]
+                  nested.append({
+                      "apk": apk.name,
+                      "size": apk.stat().st_size,
+                      "entries": interesting
+                  })
+              except BadZipFile:
+                  nested.append({"apk": apk.name, "error": "Invalid nested APK"})
+          Path("report/apk_asset_inventory.json").write_text(json.dumps(nested, indent=2))
+          with open("report/apk_asset_inventory.txt", "w") as out:
+              for item in nested:
+                  out.write(f'\n## {item["apk"]}\n')
+                  if "error" in item:
+                      out.write(item["error"] + "\n")
+                      continue
+                  out.write(f'Size: {item["size"]} bytes\n')
+                  for entry in item["entries"]:
+                      out.write(entry + "\n")
+          PY
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickwar-apkm-inspection
+          path: report/
+          if-no-files-found: error
+          retention-days: 14
