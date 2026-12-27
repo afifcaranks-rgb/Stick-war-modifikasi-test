@@ -1,0 +1,81 @@
+name: Inspect Stick War unit spawn runtime
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-spawn-runtime.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download original APKM and extract APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://github.com/afifcaranks-rgb/Stick-war-modifikasi-test/releases/download/Stickwar/com.maxgames.stickwarlegacy_2026.1.1086-2026002086_3arch_5feat_15be895b5acae1cb1789dc86480c66f0_apkmirror.com.apkm'
+          curl -fL --retry 3 "$URL" -o original.apkm
+          mkdir -p extracted report/native
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile("original.apkm") as z:
+              for n in z.namelist():
+                  if n.lower().endswith(".apk"):
+                      (Path("extracted") / Path(n).name).write_bytes(z.read(n))
+          PY
+      - name: Extract IL2CPP runtime and metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          targets=("global-metadata.dat","libil2cpp.so","GameAssembly.so")
+          found=[]
+          for apk in Path("extracted").glob("*.apk"):
+              with ZipFile(apk) as z:
+                  for n in z.namelist():
+                      base=Path(n).name
+                      if base in targets:
+                          out=Path("report/native")/(apk.stem+"__"+base)
+                          out.write_bytes(z.read(n))
+                          found.append((n,str(out),out.stat().st_size))
+          print("Extracted:", found)
+          if not any("global-metadata.dat" in x[0] for x in found):
+              raise SystemExit("global-metadata.dat not found")
+          PY
+      - name: Search metadata for unit creation and battle methods
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, json
+          root=Path("report/native")
+          rx=re.compile(rb"(?i)[A-Za-z0-9_.$<>]{2,}(?:spawn|create|instantiate|summon|reinforce|unit|battle|army|team|player)[A-Za-z0-9_.$<>]{0,}")
+          rows=[]
+          for p in root.iterdir():
+              if not p.is_file(): continue
+              data=p.read_bytes()
+              hits=sorted({m.group(0).decode("utf-8","ignore") for m in rx.finditer(data)})
+              rows.append({"file":p.name,"size":len(data),"matches":hits[:3000],"match_count":len(hits)})
+          Path("report/spawn_runtime_strings.json").write_text(json.dumps(rows,indent=2))
+          with open("report/spawn_runtime_strings.txt","w") as f:
+              for row in rows:
+                  f.write("\n## "+row["file"]+" ("+str(row["match_count"])+" matches)\n")
+                  for s in row["matches"]: f.write(s+"\n")
+          print("Wrote metadata string report")
+          PY
+      - name: Upload spawn runtime investigation
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickwar-spawn-runtime-investigation
+          path: report/
+          if-no-files-found: error
+          retention-days: 14
