@@ -1,7 +1,7 @@
 {
   "id": "afifi_mod_menu",
   "name": "Stick War Mod Menu",
-  "version": "0.2.0-research",
+  "version": "0.3.0-runtime-research",
   "target": "Stick War: Legacy Android",
   "mode": "offline_practice_only",
   "ui": {
@@ -15,41 +15,102 @@
         "requires_match": true,
         "requires_unit_mapping": true,
         "characters": [
-          {"id":"swordwrath","name":"Swordwrath","bundle_path_id":"-7877520781813254893","spawn_ready":false},
-          {"id":"archer","name":"Archer","bundle_path_id":"3067757607327172503","spawn_ready":false},
-          {"id":"spearton","name":"Spearton","bundle_path_id":"8255149679617897298","spawn_ready":false},
-          {"id":"magikill","name":"Magikill","bundle_path_id":"1216740033093799366","spawn_ready":false},
-          {"id":"giant","name":"Giant","bundle_path_id":"-7886768295992704319","spawn_ready":false},
-          {"id":"boss_giant","name":"Boss Giant","base":"Giant","attachment":"upgrades/FinalGiantSkull","spawn_ready":false},
-          {"id":"giant_boss","name":"GiantBoss","bundle_path_id":"-5609251960126353895","spawn_ready":false},
-          {"id":"giant_leader","name":"GiantLeader","bundle_path_id":"8667710302873556832","spawn_ready":false},
-          {"id":"miner","name":"Miner","bundle_path_id":"-3565111070119637208","spawn_ready":false},
-          {"id":"zombie","name":"Zombie","bundle_path_id":"-934154649760948062","spawn_ready":false},
-          {"id":"zombie_tank","name":"ZombieTank","bundle_path_id":"8932406173552044681","spawn_ready":false},
-          {"id":"zombie_stone_giant","name":"ZombieStoneGiant","bundle_path_id":"-1875191970653407956","spawn_ready":false},
-          {"id":"archer_elite","name":"ArcherElite","bundle_path_id":"-3384651750865152604","spawn_ready":false},
-          {"id":"spearton_elite","name":"SpeartonElite","bundle_path_id":"-4781926545978949909","spawn_ready":false},
-          {"id":"spearton_gold","name":"SpeartonGold","bundle_path_id":"-7237921190329246713","spawn_ready":false},
-          {"id":"swordwrath_general","name":"SwordwrathGeneral","bundle_path_id":"8519971501053258628","spawn_ready":false},
-          {"id":"archer_golden","name":"ArcherGolden","bundle_path_id":"6052551734089821867","spawn_ready":false}
+          {
+            "id": "swordwrath",
+            "name": "Swordwrath",
+            "prefab_path_id": "-7877520781813254893",
+            "unit_type": 1,
+            "spawn_ready": false
+          },
+          {
+            "id": "archer",
+            "name": "Archer / Archidon",
+            "prefab_path_id": "3067757607327172503",
+            "unit_type": 2,
+            "spawn_ready": false
+          },
+          {
+            "id": "spearton",
+            "name": "Spearton",
+            "prefab_path_id": "8255149679617897298",
+            "unit_type": 3,
+            "spawn_ready": false
+          },
+          {
+            "id": "magikill",
+            "name": "Magikill",
+            "prefab_path_id": "1216740033093799366",
+            "unit_type": 4,
+            "spawn_ready": false
+          },
+          {
+            "id": "giant",
+            "name": "Giant",
+            "prefab_path_id": "-7886768295992704319",
+            "unit_type": 5,
+            "spawn_ready": false
+          },
+          {
+            "id": "boss_giant",
+            "name": "Boss Giant",
+            "base": "Giant",
+            "attachment": "upgrades/FinalGiantSkull",
+            "spawn_ready": false
+          },
+          {
+            "id": "giant_boss",
+            "name": "GiantBoss",
+            "prefab_path_id": "-5609251960126353895",
+            "unit_type": 9,
+            "health_default": 6000,
+            "spawn_ready": false
+          },
+          {
+            "id": "giant_leader",
+            "name": "GiantLeader",
+            "prefab_path_id": "8667710302873556832",
+            "unit_type": 10,
+            "spawn_ready": false
+          },
+          {
+            "id": "miner",
+            "name": "Miner",
+            "prefab_path_id": "-3565111070119637208",
+            "unit_type": 6,
+            "spawn_ready": false
+          }
         ]
       },
       {
-        "id":"character_options",
-        "title":"Karakter",
-        "features":[
-          {"id":"boss_giant_preview","name":"Preview Boss Giant","enabled":true},
-          {"id":"boss_giant_select","name":"Pilih Boss Giant","enabled":true}
+        "id": "character_options",
+        "title": "Karakter",
+        "features": [
+          {
+            "id": "boss_giant_preview",
+            "name": "Preview Boss Giant",
+            "enabled": true
+          },
+          {
+            "id": "boss_giant_select",
+            "name": "Pilih Boss Giant",
+            "enabled": true
+          }
         ]
       }
     ]
   },
-  "safety":{"online_match":false,"server_interaction":false,"payment_or_currency_editing":false},
-  "integration_status":{
-    "unit_gameobject_inventory":"verified",
-    "spawnable_prefab_mapping":"pending",
-    "runtime_spawn_method":"pending",
-    "unity_overlay":"not_implemented",
-    "apk":"not_built"
+  "safety": {
+    "online_match": false,
+    "server_interaction": false,
+    "payment_or_currency_editing": false
+  },
+  "integration_status": {
+    "unit_prefab_roots": "verified",
+    "unit_controller_components": "verified",
+    "giant_boss_prefab": "verified",
+    "runtime_spawn_method": "pending_il2cpp_inspection",
+    "spawn_initialization": "pending",
+    "unity_overlay": "not_implemented",
+    "apk": "not_built"
   }
 }
